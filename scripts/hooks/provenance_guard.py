@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse hook on reading tools (`.claude/settings.json`). Exit 2 blocks the call.
+"""PreToolUse hook on every tool (`.claude/settings.json` for Claude Code, `.agents/hooks.json`
+for Antigravity with `--antigravity`). Exit 2 blocks the call in Claude Code;
+`{"decision": "deny", "reason": ...}` on stdout blocks it in Antigravity.
 
 It stops an agent from reading what AGENTS.md S1 forbids: the sources of OpenVDB and
 OpenFOAM, and of the projects in the owner's local list, one name a line, `#` starting a
@@ -114,13 +116,24 @@ def check() -> int:
 def main() -> int:
     if sys.argv[1:] == ["--check"]:
         return check()
+    antigravity = sys.argv[1:] == ["--antigravity"]
+    payload = json.load(sys.stdin)
+    tool_args = payload.get("toolCall", {}).get("args", {}) if antigravity else payload.get("tool_input", {})
     pattern = forbidden()
-    for text in strings(json.load(sys.stdin).get("tool_input", {})):
+    for text in strings(tool_args):
         match = next((m for m in pattern.finditer(text) if not relicensed(m, text, pattern)), None)
         if match:
-            print(f"Blocked by scripts/hooks/provenance_guard.py: {match.group(0)} is a source "
-                  "brodo may not read (AGENTS.md S1). Ask the human.", file=sys.stderr)
+            reason = (
+                f"Blocked by scripts/hooks/provenance_guard.py: {match.group(0)} is a source "
+                "brodo may not read (AGENTS.md S1). Ask the human."
+            )
+            if antigravity:
+                print(json.dumps({"decision": "deny", "reason": reason}))
+                return 0
+            print(reason, file=sys.stderr)
             return 2
+    if antigravity:
+        print(json.dumps({"decision": "allow"}))
     return 0
 
 

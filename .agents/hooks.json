@@ -1,0 +1,19 @@
+{
+  "brodo-guards": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../scripts/hooks/claude_guard.py --antigravity"
+          },
+          {
+            "type": "command",
+            "command": "python3 ../scripts/hooks/provenance_guard.py --antigravity"
+          }
+        ]
+      }
+    ]
+  }
+}

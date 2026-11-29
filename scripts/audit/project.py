@@ -59,8 +59,8 @@ OUTPUT_DIRS = ["target", "out"]
 RULE_FILES = (
     r"^(AGENTS|PLANNING|CODING|TESTING|AUDITING)\.md$"
     r"|^(clippy|rustfmt|rust-toolchain|deny)\.toml$|^\.betterleaks\.toml$"
-    r"|^scripts/(audit|hooks)/|^\.claude/settings\.json$|^\.github/workflows/"
-    r"|^\.cargo/mutants\.toml$"
+    r"|^scripts/(audit|hooks)/|^\.claude/settings\.json$|^\.agents/hooks\.json$"
+    r"|^\.github/workflows/|^\.cargo/mutants\.toml$"
 )
 
 # The targets the project is built for (Rule 12). Adding one is a claim that it is.

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Claude Code PreToolUse hook on every tool (`.claude/settings.json`); a call naming a
-shell `command` is read. Exit 2 blocks the call.
+"""PreToolUse hook on every tool (`.claude/settings.json` for Claude Code, `.agents/hooks.json`
+for Antigravity with `--antigravity`); a call naming a shell command is read. Exit 2 blocks
+the call in Claude Code; `{"decision": "deny", "reason": ...}` on stdout blocks it in
+Antigravity.
 
 It stops, as a convenience, what would get round the commit hooks or leave the machine
 (AUDITING.md §2): `--no-verify`, any abbreviation of it, or `-n` on a commit; any git command
@@ -150,10 +152,43 @@ def blocked(command: str) -> list[str]:
     return list(dict.fromkeys(found))
 
 
+def antigravity_commands(args: object) -> list[str]:
+    """Shell command strings in an Antigravity PreToolUse `toolCall.args`."""
+    if not isinstance(args, dict):
+        return []
+    out = []
+    for key in ("CommandLine", "command"):
+        value = args.get(key)
+        if isinstance(value, str):
+            out.append(value)
+    nested = args.get("Arguments")
+    if isinstance(nested, dict):
+        for key in ("CommandLine", "command"):
+            value = nested.get(key)
+            if isinstance(value, str):
+                out.append(value)
+    return out
+
+
 def main() -> int:
-    # Every tool's call comes here (.claude/settings.json); one that runs a shell command
-    # names it `command`, and any other has none to read.
-    command = json.load(sys.stdin).get("tool_input", {}).get("command", "")
+    # Every tool's call comes here (`.claude/settings.json` or `.agents/hooks.json`); one that
+    # runs a shell command names it `command` (Claude Code / MCP) or `CommandLine`
+    # (Antigravity), and any other has none to read.
+    antigravity = sys.argv[1:] == ["--antigravity"]
+    payload = json.load(sys.stdin)
+    if antigravity:
+        found = [
+            reason
+            for cmd in antigravity_commands(payload.get("toolCall", {}).get("args", {}))
+            for reason in blocked(cmd)
+        ]
+        if found:
+            reason = f"Blocked by scripts/hooks/claude_guard.py: {found[0]}. Ask the human."
+            print(json.dumps({"decision": "deny", "reason": reason}))
+        else:
+            print(json.dumps({"decision": "allow"}))
+        return 0
+    command = payload.get("tool_input", {}).get("command", "")
     if not isinstance(command, str):
         return 0
     found = blocked(command)

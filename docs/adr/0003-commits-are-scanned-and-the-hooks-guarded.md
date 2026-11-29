@@ -73,3 +73,16 @@ workspace step named V1 and V3 but not V7 and V8, which `workspace.py` checks to
 AGENTS.md's table of documents left out mestolo's README. The owner approved, on
 2026-11-16, each text corrected; no check changed.
 
+## Amendment: Antigravity PreToolUse hooks
+
+- **Date**: 2026-11-29
+
+Antigravity does not read `.claude/settings.json`; its workspace lifecycle hooks live in
+`.agents/hooks.json`, pass tool arguments under `toolCall.args` (with shell commands in
+`CommandLine` or `command` / `Arguments.command`), and read a JSON decision
+(`{"decision": "deny" | "allow", ...}`) from stdout. The owner approved adding
+`.agents/hooks.json` and an `--antigravity` flag on `scripts/hooks/claude_guard.py` and
+`scripts/hooks/provenance_guard.py` so both guards run in Antigravity with the same rules
+and without duplicating logic; `.agents/hooks.json` is listed in `RULE_FILES` and
+`AGENTS.md` alongside `.claude/settings.json`.
+

@@ -52,6 +52,7 @@ The dependency order between crates is CODING.md Rule 11, listed in
 ├── PROVENANCE.md, CHANGELOG.md, SECURITY.md, LICENSE-MIT, LICENSE-APACHE
 ├── Cargo.toml, Cargo.lock, rust-toolchain.toml, clippy.toml, rustfmt.toml,
 │   deny.toml, .betterleaks.toml, .gitignore, .gitattributes
+├── .agents/hooks.json           # Antigravity: the guard hooks
 ├── .cargo/mutants.toml          # cargo-mutants: the equivalent mutants (TESTING.md T11)
 ├── .claude/settings.json        # Claude Code: the guard hooks
 ├── .github/workflows/           # GitHub Actions: the gate and the mutation run (ADR-0034)
@@ -59,7 +60,7 @@ The dependency order between crates is CODING.md Rule 11, listed in
 ├── docs/formats.md              # the bytes of each file brodo writes
 ├── docs/logo/                   # the logo, light and dark, and the icons, as SVG and PNG
 ├── scripts/audit/               # the audit, and project.py, its settings
-├── scripts/hooks/               # git and Claude Code hooks
+├── scripts/hooks/               # git and agent hooks
 ├── crates/brodo/, crates/colino/, crates/mestolo/, crates/piatto/ (if built)
 │                                # each crate's LICENSE-MIT and LICENSE-APACHE link to the root's
 ├── xtask/                       # project tooling, when there is any
